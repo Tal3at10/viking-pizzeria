@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fönsteraffisch &amp; Swish-skylt — Viking Pizzeria & Kebab</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" type="image/png" href="../assets/images/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#101216;--surface:#191c22;--border:#303742;
+  --ink:#f4f6f9;--accent:#f0b429;--accent-hover:#d99f18;--accent-fg:#101216;
+  --swish:#00A3E0;--font-d:'Barlow Condensed', system-ui, sans-serif;--font-b:'Inter', system-ui, sans-serif;
+}
+body{
+  background:#161616;color:var(--ink);font-family:var(--font-b);
+  padding:32px 20px 48px;display:flex;flex-direction:column;align-items:center;min-height:100vh;
+}
+button{cursor:pointer;border:none;background:none;font:inherit;color:inherit}
+.controls{max-width:680px;width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.mode-tabs{max-width:680px;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:22px}
+.mode-tab{
+  background:#111;border:1px solid var(--border);border-radius:6px;padding:11px 14px;
+  font-family:var(--font-d);font-weight:800;font-size:15px;text-transform:uppercase;letter-spacing:.5px;
+  color:#8E8E8E;text-align:center;transition:all .15s;
+}
+.mode-tab:hover{color:#fff;border-color:#3a3a3a}
+.mode-tab.active{background:#222;color:#fff;border-color:var(--accent)}
+.btn-print{
+  background:var(--accent);color:var(--accent-fg);font-family:var(--font-d);font-weight:900;
+  font-size:16px;text-transform:uppercase;letter-spacing:1px;padding:11px 24px;
+  border-radius:4px;display:inline-flex;align-items:center;gap:8px;
+}
+.btn-print:hover{background:var(--accent-hover)}
+.btn-back{
+  background:#262626;color:#ccc !important;text-decoration:none !important;font-size:13px;font-weight:600;
+  padding:10px 16px;border-radius:4px;display:inline-flex;align-items:center;gap:6px;
+}
+.btn-back:hover{color:#fff !important;background:#303030}
+.poster-sheet{
+  width:100%;max-width:680px;background:var(--bg);border:3px solid var(--border);
+  border-radius:8px;padding:52px 44px;display:flex;flex-direction:column;
+  align-items:center;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,0.6);position:relative;
+}
+.poster-logo{max-width:130px;max-height:80px;object-fit:contain;margin-bottom:14px;border-radius:6px}
+.poster-logo.logo-light-pill{background:#fff;padding:5px 12px}
+.poster-brand-title{font-family:var(--font-d);font-weight:900;font-size:34px;letter-spacing:1.5px;text-transform:uppercase;line-height:1;margin-bottom:6px}
+.poster-brand-sub{font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:var(--accent);margin-bottom:32px}
+.poster-headline{font-family:var(--font-d);font-weight:900;font-size:clamp(36px,7vw,52px);text-transform:uppercase;line-height:0.96;letter-spacing:0.5px;margin-bottom:14px}
+.poster-headline span{color:var(--accent)}
+.poster-headline span.swish-accent{color:var(--swish)}
+.poster-desc{font-size:15px;color:#bbb;line-height:1.6;max-width:480px;margin-bottom:30px}
+.poster-qr-box{background:#fff;border-radius:12px;padding:24px;margin-bottom:30px;box-shadow:0 8px 30px rgba(0,0,0,0.4);display:flex;flex-direction:column;align-items:center;gap:12px}
+.poster-qr-svg{width:220px;height:220px;display:block}
+.poster-qr-label{color:#000;font-family:var(--font-d);font-weight:900;font-size:17px;letter-spacing:0.8px;text-transform:uppercase}
+.poster-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;width:100%;margin-bottom:36px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:22px 0;text-align:center}
+.step-num{font-family:var(--font-d);font-weight:900;font-size:28px;color:var(--accent);line-height:1;margin-bottom:6px}
+.step-title{font-size:13px;font-weight:700;text-transform:uppercase;margin-bottom:4px}
+.step-sub{font-size:11.5px;color:#8E8E8E;line-height:1.4}
+.poster-footer{font-size:13px;color:#8E8E8E;display:flex;gap:24px;flex-wrap:wrap;justify-content:center}
+.poster-footer strong{color:#fff}
+@media(max-width:600px){
+  body{padding:14px 10px 32px}
+  .controls{flex-direction:column;gap:8px;margin-bottom:10px}
+  .mode-tabs{grid-template-columns:1fr;gap:6px;margin-bottom:14px}
+  .btn-back,.btn-print{width:100%;justify-content:center;padding:12px 14px;font-size:13px}
+  .poster-sheet{padding:28px 14px;box-shadow:none}
+  .poster-logo{max-width:96px;max-height:58px;margin-bottom:10px}
+  .poster-brand-title{font-size:24px}
+  .poster-brand-sub{font-size:11px;margin-bottom:18px}
+  .poster-headline{font-size:28px !important;line-height:1.05;margin-bottom:10px}
+  .poster-desc{font-size:13px;line-height:1.5;margin-bottom:18px}
+  .poster-qr-box{padding:14px;margin-bottom:18px}
+  .poster-qr-svg{width:168px;height:168px}
+  .poster-steps{grid-template-columns:1fr;gap:12px;padding:14px 0;margin-bottom:18px}
+  .step-num{font-size:20px;margin-bottom:2px}
+  .poster-footer{font-size:12px;gap:8px;flex-direction:column;align-items:center}
+}
+@media print{
+  body{background:#fff;padding:0;min-height:auto}
+  .controls,.mode-tabs{display:none}
+  .poster-sheet{max-width:100%;box-shadow:none;border:none;padding:30px;background:var(--bg) !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+  <div class="controls">
+    <a href="index.html" class="btn-back">← Tillbaka till Admin</a>
+    <button type="button" class="btn-print" onclick="window.print()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      Skriv ut (A4)
+    </button>
+  </div>
+
+  <div class="mode-tabs">
+    <button type="button" class="mode-tab active" id="tabModeMenu" onclick="switchPosterMode('menu')">1. Fönsteraffisch — Beställ Online</button>
+    <button type="button" class="mode-tab" id="tabModeSwish" onclick="switchPosterMode('swish')">2. Kassaskylt — Swish vid hämtning</button>
+  </div>
+
+  <div class="poster-sheet">
+    <img src="../assets/images/logo.png" alt="Viking Pizzeria & Kebab" class="poster-logo " />
+    <div class="poster-brand-title" id="posterBrandName">Viking Pizzeria & Kebab</div>
+    <div class="poster-brand-sub">Storgatan 22 · Sandviken</div>
+
+    <h1 class="poster-headline" id="posterHeadline">
+      Scanna &amp; beställ<br>
+      <span>direkt i mobilen</span>
+    </h1>
+
+    <p class="poster-desc" id="posterDesc">Scanna och beställ direkt från Viking Pizzeria istället för via app – hela menyn direkt i mobilen.</p>
+
+    <div class="poster-qr-box">
+      <div id="posterQrMount" style="display:flex;justify-content:center;"></div>
+      <div class="poster-qr-label" id="posterQrLabel">Öppna menyn i mobilen</div>
+    </div>
+
+    <div class="poster-steps" id="posterSteps"></div>
+
+    <div class="poster-footer">
+      <div>Plats: <strong id="posterAddress">Storgatan 22</strong>, Sandviken</div>
+      <div>Öppettider: <strong>Mån–Tor 11:00–21:00 · Fre 11:00–22:00</strong></div>
+      <div>Swish Företag: <strong id="posterSwish">123 456 78 90</strong></div>
+    </div>
+  </div>
+
+  <script src="../qrcode.min.js"></script>
+  <script src="../menu-data.js"></script>
+  <script src="../store.js"></script>
+  <script src="auth-guard.js"></script>
+  <script>
+    let currentMode = 'menu';
+
+    function renderPoster() {
+      const s = typeof SiteStore !== 'undefined'
+        ? SiteStore.getSettings()
+        : { name: 'Viking Pizzeria & Kebab', address: 'Storgatan 22', swish: '123 456 78 90' };
+
+      document.getElementById('posterBrandName').textContent = s.name || 'Viking Pizzeria & Kebab';
+      document.getElementById('posterSwish').textContent = s.swish || '123 456 78 90';
+      document.getElementById('posterAddress').textContent = s.address || 'Storgatan 22';
+      document.getElementById('tabModeMenu').classList.toggle('active', currentMode === 'menu');
+      document.getElementById('tabModeSwish').classList.toggle('active', currentMode === 'swish');
+
+      const headline = document.getElementById('posterHeadline');
+      const desc = document.getElementById('posterDesc');
+      const qrLabel = document.getElementById('posterQrLabel');
+      const steps = document.getElementById('posterSteps');
+      const mount = document.getElementById('posterQrMount');
+      let qrPayload = '';
+
+      if (currentMode === 'menu') {
+        headline.innerHTML = 'Scanna &amp; beställ<br><span>direkt i mobilen</span>';
+        desc.textContent = 'Scanna och beställ direkt från Viking Pizzeria istället för via app – hela menyn direkt i mobilen.';
+        qrLabel.textContent = 'Öppna menyn i mobilen';
+        steps.innerHTML = `
+          <div><div class="step-num">1</div><div class="step-title">Scanna</div><div class="step-sub">Rikta mobilkameran mot QR-koden</div></div>
+          <div><div class="step-num">2</div><div class="step-title">Välj &amp; Beställ</div><div class="step-sub">Välj storlek, sås, dryck & hämttid</div></div>
+          <div><div class="step-num">3</div><div class="step-title">Följ &amp; Hämta</div><div class="step-sub">Se live när maten är klar att hämtas</div></div>
+        `;
+        qrPayload = window.location.protocol.startsWith('http')
+          ? window.location.href.replace(/\/admin\/qr\.html.*$/, '/menu.html')
+          : 'https://tal3at10.github.io/viking-pizzeria/menu.html';
+      } else {
+        headline.innerHTML = 'Betala enkelt med<br><span class="swish-accent">Swish på plats</span>';
+        desc.textContent = 'Öppna Swish-appen i mobilen och scanna QR-koden nedan. Mottagaren fylls i automatiskt — ange beloppet och visa betalningen i kassan.';
+        qrLabel.textContent = `Swish: ${s.swish || '123 456 78 90'}`;
+        steps.innerHTML = `
+          <div><div class="step-num">1</div><div class="step-title">Öppna Swish</div><div class="step-sub">Starta Swish-appen och tryck Scanna</div></div>
+          <div><div class="step-num">2</div><div class="step-title">Ange belopp</div><div class="step-sub">Mottagare ${s.swish || '123 456 78 90'} är förifyllt</div></div>
+          <div><div class="step-num">3</div><div class="step-title">Visa i kassan</div><div class="step-sub">Signera med BankID och hämta din mat</div></div>
+        `;
+        qrPayload = typeof SiteStore !== 'undefined' && SiteStore.buildSwishQrPayload
+          ? SiteStore.buildSwishQrPayload(s.swish, '', s.name || 'Viking Pizzeria & Kebab', 6)
+          : 'C1234567890;;Restaurang;6';
+      }
+
+      if (mount && typeof qrcode === 'function') {
+        const q = qrcode(0, 'M');
+        q.addData(qrPayload);
+        q.make();
+        mount.innerHTML = q.createSvgTag(6, 0);
+        const svg = mount.querySelector('svg');
+        if (svg) svg.classList.add('poster-qr-svg');
+      }
+    }
+
+    function switchPosterMode(mode) {
+      currentMode = mode;
+      renderPoster();
+    }
+
+    renderPoster();
+    window.addEventListener('storage', (e) => {
+      if (typeof SiteStore !== 'undefined' && e.key === SiteStore.KEYS.SETTINGS) renderPoster();
+    });
+    window.addEventListener('focus', renderPoster);
+  </script>
+</body>
+</html>

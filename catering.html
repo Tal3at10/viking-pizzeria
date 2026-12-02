@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catering — Viking Pizzeria & Kebab</title>
+  <meta name="description" content="Boka catering &amp; större beställningar från Viking Pizzeria & Kebab i Sandviken." />
+  <meta property="og:title" content="Catering &amp; Event — Viking Pizzeria & Kebab" />
+  <meta property="og:description" content="Behöver ni många pizzor, familjemenyer eller kebab/sallad till en match på Göransson Arena eller kontoret? Skicka förfrågan direkt till oss." />
+  <meta property="og:image" content="https://tal3at10.github.io/viking-pizzeria/assets/images/catering.jpg" />
+  <meta property="og:url" content="https://tal3at10.github.io/viking-pizzeria/catering.html" />
+  <meta name="theme-color" content="#101216" />
+  <link rel="canonical" href="https://tal3at10.github.io/viking-pizzeria/catering.html" />
+  <link rel="icon" type="image/png" href="assets/images/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <nav class="site-nav">
+    <a href="index.html" class="nav-brand" aria-label="Startsida">
+      <img src="assets/images/logo.png" alt="Viking Pizzeria & Kebab" class="" />
+      <span class="nav-brand-title">VIKING PIZZERIA</span>
+    </a>
+    <div class="nav-links" id="navLinks">
+      <a href="menu.html">Meny</a>
+      <a href="om-oss.html">Om oss</a>
+      <a href="catering.html" class="active">Catering</a>
+      <a href="hitta-hit.html">Hitta hit</a>
+    </div>
+    <div class="nav-actions">
+      <a href="menu.html" class="btn-nav-order">Beställ online</a>
+      <button class="nav-hamburger" id="hamburger" aria-label="Meny">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <main class="page-top">
+
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-tag">Event &amp; Företag</div>
+          <h1 class="section-title">Lagkväll, firmaevent eller familjefest i Sandviken</h1>
+        </div>
+
+        <div class="about-split" style="margin-bottom: 48px;">
+          <div>
+            <p style="font-size:16px;color:var(--ink-muted);line-height:1.7;margin-bottom:20px;">
+              Behöver ni många pizzor, familjemenyer eller kebab/sallad till en match på Göransson Arena eller kontoret? Skicka förfrågan direkt till oss.
+            </p>
+            <div class="quick-info-row" style="grid-template-columns:1fr;gap:12px;">
+              <div class="quick-info-col" style="padding:16px;">
+                <div class="quick-info-label">Kapacitet</div>
+                <div class="quick-info-val">10–150 personer · Sandviken & Gävle</div>
+              </div>
+              <div class="quick-info-col" style="padding:16px;">
+                <div class="quick-info-label">Upplägg</div>
+                <div class="quick-info-val">Pizzor, Familjemenyer, kebabfat, pizzasallad & läsk</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:28px;">
+            <h2 style="font-family:var(--font-display);font-weight:800;font-size:22px;text-transform:uppercase;margin-bottom:18px;">Skicka cateringförfrågan</h2>
+            <form id="cateringForm">
+              <div class="form-group">
+                <label class="form-label" for="c-name">Ditt namn / Företag</label>
+                <input type="text" id="c-name" class="form-control" placeholder="Förnamn Efternamn" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="c-phone">Telefonnummer</label>
+                <input type="tel" id="c-phone" class="form-control" placeholder="070-XXX XX XX" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="c-date">Datum för eventet</label>
+                <input type="date" id="c-date" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="c-guests">Antal personer (ca)</label>
+                <input type="number" id="c-guests" class="form-control" placeholder="T.ex. 35" min="10" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="c-place">Plats / Adress</label>
+                <input type="text" id="c-place" class="form-control" placeholder="T.ex. Sandviken" required />
+              </div>
+              <button type="submit" class="btn-whatsapp" style="width:100%;margin-top:10px;">
+                <span>Skicka förfrågan</span>
+              </button>
+            </form>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-row">
+        <div>
+          <span style="font-family:var(--font-display);font-weight:900;font-size:18px;">VIKING PIZZERIA</span>
+          <p style="font-size:13px;color:var(--ink-muted);margin-top:4px;"><span data-store-address>Storgatan 22</span>, 811 34 Sandviken</p>
+        </div>
+        <div style="display:flex;gap:18px;font-size:13px;font-weight:600;text-transform:uppercase;">
+          <a href="menu.html">Meny</a>
+          <a href="om-oss.html">Om oss</a>
+          <a href="catering.html">Catering</a>
+          <a href="hitta-hit.html">Hitta hit</a>
+        </div>
+      </div>
+      <div class="footer-copy">
+        &copy; 2026 Viking Pizzeria & Kebab.
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="menu-data.js"></script>
+  <script src="store.js"></script>
+  <script src="app.js"></script>
+  <script>
+    document.getElementById('cateringForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const name = document.getElementById('c-name').value.trim();
+      const phone = document.getElementById('c-phone').value.trim();
+      const date = document.getElementById('c-date').value;
+      const guests = document.getElementById('c-guests').value;
+      const place = document.getElementById('c-place').value.trim();
+
+      let dateFormatted = date;
+      if (date) {
+        const d = new Date(date + 'T12:00:00');
+        const months = ['jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
+        if (!isNaN(d.getTime())) {
+          dateFormatted = `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+        }
+      }
+
+      if (typeof SiteStore !== 'undefined') {
+        SiteStore.addCatering({
+          title: `${name} — Catering`,
+          meta: `${dateFormatted} · ${guests} personer · ${place}`,
+          phone
+        });
+      }
+
+      const s = typeof SiteStore !== 'undefined' ? SiteStore.getSettings() : { name: 'Viking Pizzeria & Kebab', phone: '026255522' };
+      const waTarget = typeof SiteStore !== 'undefined' ? SiteStore.formatSwedishWhatsApp(s.phone) : '4626255522';
+
+      if (typeof showToast === 'function') {
+        showToast('Förfrågan sparad och redo i WhatsApp');
+      }
+
+      const text = `Hej ${s.name || 'Viking Pizzeria & Kebab'}! Jag vill skicka en cateringförfrågan.\nNamn: ${name}\nTelefon: ${phone}\nDatum: ${dateFormatted}\nAntal personer: ca ${guests}\nPlats: ${place}`;
+      window.open(`https://wa.me/${waTarget}?text=${encodeURIComponent(text)}`, '_blank');
+      this.reset();
+    });
+  </script>
+</body>
+</html>

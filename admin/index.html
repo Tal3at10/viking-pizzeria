@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kontrollpanel — Viking Pizzeria & Kebab</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" type="image/png" href="../assets/images/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#101216;--surface:#191c22;--surface-2:#22272f;--border:#303742;
+  --accent:#f0b429;--accent-hover:#d99f18;--accent-fg:#101216;--accent-rgb:240, 180, 41;
+  --yellow:var(--accent);--yellow-dim:rgba(var(--accent-rgb),.14);
+  --green:#3e734c;--green-bg:rgba(62,115,76,.14);
+  --blue:#4a7ab5;--blue-bg:rgba(74,122,181,.15);
+  --red:#b84233;--red-bg:rgba(184,66,51,.15);
+  --text:#f4f6f9;--text-muted:#9aa2b0;
+  --font-d:'Barlow Condensed', system-ui, sans-serif;--font-b:'Inter', system-ui, sans-serif;
+  --sidebar:236px;
+}
+html,body{background:var(--bg);color:var(--text);font-family:var(--font-b);font-size:14px;min-height:100vh;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{cursor:pointer;border:none;background:none;font:inherit;color:inherit}
+input,select,textarea{font:inherit;color:inherit}
+
+.shell{display:flex;min-height:100vh}
+.sidebar{
+  width:var(--sidebar);background:var(--surface);border-right:1px solid var(--border);
+  position:fixed;top:0;left:0;bottom:0;display:flex;flex-direction:column;z-index:200;transition:transform .22s ease;
+}
+.sidebar-logo{display:flex;align-items:center;gap:12px;padding:18px 18px 16px;border-bottom:1px solid var(--border)}
+.sidebar-logo img{width:40px;height:40px;border-radius:50%;object-fit:cover;flex-shrink:0;border:1px solid var(--border)}
+.sidebar-logo img.logo-contain{width:auto;max-width:96px;height:36px;border-radius:6px;object-fit:contain;border:none}
+.sidebar-logo img.logo-light-pill{background:#fff;padding:3px 8px}
+.sidebar-brand-txt{min-width:0}
+.sidebar-brand-name{font-family:var(--font-d);font-weight:900;font-size:17px;letter-spacing:.6px;text-transform:uppercase;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sidebar-brand-tag{font-size:11px;color:var(--text-muted);margin-top:2px}
+
+.sidebar-nav{flex:1;padding:14px 10px;display:flex;flex-direction:column;gap:4px;overflow-y:auto}
+.nav-item{
+  width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 12px;border-radius:6px;font-size:13.5px;font-weight:600;color:var(--text-muted);
+  transition:all .15s;text-align:left;
+}
+.nav-item-left{display:flex;align-items:center;gap:10px}
+.nav-item:hover{background:var(--surface-2);color:var(--text)}
+.nav-item.active{background:var(--yellow-dim);color:var(--accent);border:1px solid rgba(var(--accent-rgb),.3)}
+.nav-badge{
+  background:var(--accent);color:var(--accent-fg);font-size:11px;font-weight:800;
+  min-width:20px;height:20px;padding:0 6px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;
+}
+.nav-badge:empty,.nav-badge.zero{display:none}
+.sidebar-divider{height:1px;background:var(--border);margin:10px 12px}
+.sidebar-footer{padding:12px 10px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:4px}
+.sidebar-link{
+  display:flex;align-items:center;gap:9px;padding:8px 12px;border-radius:5px;font-size:12.5px;
+  font-weight:600;color:var(--text-muted);transition:all .15s;text-align:left;width:100%;
+}
+.sidebar-link:hover{background:var(--surface-2);color:var(--text)}
+
+.main{flex:1;margin-left:var(--sidebar);min-width:0;display:flex;flex-direction:column}
+.topbar{
+  height:64px;background:var(--surface);border-bottom:1px solid var(--border);
+  padding:0 28px;display:flex;align-items:center;justify-content:space-between;gap:16px;
+  position:sticky;top:0;z-index:100;
+}
+.topbar-left{display:flex;align-items:center;gap:12px;min-width:0}
+.hamburger-admin{
+  display:none;width:36px;height:36px;border-radius:5px;border:1px solid var(--border);
+  background:var(--surface-2);align-items:center;justify-content:center;flex-shrink:0;
+}
+.topbar-title{font-family:var(--font-d);font-weight:900;font-size:22px;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar-right{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.status-toggle{
+  display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:20px;
+  border:1px solid var(--border);background:var(--surface-2);font-size:12px;font-weight:700;
+}
+.status-dot{width:8px;height:8px;border-radius:50%;background:var(--green)}
+.status-toggle.closed .status-dot{background:var(--red)}
+.btn-primary{
+  background:var(--accent);color:var(--accent-fg);font-family:var(--font-d);font-weight:800;font-size:14px;
+  letter-spacing:.6px;text-transform:uppercase;padding:9px 16px;border-radius:5px;transition:background .15s;
+  display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+}
+.btn-primary:hover{background:var(--accent-hover)}
+.btn-ghost{
+  background:var(--surface-2);color:var(--text);border:1px solid var(--border);
+  padding:8px 13px;border-radius:5px;font-size:12.5px;font-weight:600;transition:all .15s;
+  display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+}
+.btn-ghost:hover{border-color:rgba(var(--accent-rgb),.45);color:var(--accent)}
+
+.content{padding:24px 28px 48px;max-width:1280px;width:100%}
+.page{display:none}
+.page.active{display:block}
+
+/* KPI GRID */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.kpi-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:18px 20px}
+.kpi-label{font-size:12px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.4px}
+.kpi-value{font-family:var(--font-d);font-weight:900;font-size:32px;line-height:1.1;margin:8px 0 4px;color:var(--text)}
+.kpi-sub{font-size:12px;color:var(--text-muted)}
+.kpi-sub.up{color:#7cc88e;font-weight:600}
+
+/* PANELS */
+.grid-2{display:grid;grid-template-columns:1.35fr 1fr;gap:18px;margin-bottom:20px}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:18px}
+.panel-head{padding:15px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.panel-title{font-family:var(--font-d);font-weight:800;font-size:17px;text-transform:uppercase;letter-spacing:.4px}
+.panel-body{padding:18px 20px}
+
+/* WEEK CHART */
+.bar-chart{display:flex;align-items:flex-end;gap:12px;height:180px;padding-top:16px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.bar-val{font-size:11px;font-weight:700;color:var(--text-muted);white-space:nowrap}
+.bar-track{width:100%;max-width:44px;flex:1;background:var(--surface-2);border-radius:5px;display:flex;align-items:flex-end;overflow:hidden}
+.bar-fill{width:100%;background:rgba(var(--accent-rgb),.45);border-radius:5px 5px 0 0;transition:height .3s ease}
+.bar-col.today .bar-fill{background:var(--accent)}
+.bar-col.today .bar-val{color:var(--accent)}
+.bar-day{font-size:11.5px;font-weight:700;color:var(--text-muted)}
+.bar-col.today .bar-day{color:var(--text)}
+
+/* ORDER CARDS */
+.filter-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.filter-tab{
+  padding:7px 14px;border-radius:5px;background:var(--surface);border:1px solid var(--border);
+  font-size:12.5px;font-weight:700;color:var(--text-muted);transition:all .15s;
+}
+.filter-tab:hover{color:var(--text);border-color:rgba(var(--accent-rgb),.4)}
+.filter-tab.active{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+
+.order-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px 18px;margin-bottom:12px}
+.order-card.status-new{border-left:4px solid var(--accent)}
+.order-card.status-cooking{border-left:4px solid var(--blue)}
+.order-card.status-ready{border-left:4px solid var(--green)}
+.order-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.order-id-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.order-num{font-family:var(--font-d);font-weight:900;font-size:21px}
+.badge{font-size:11px;font-weight:700;padding:3px 9px;border-radius:4px;text-transform:uppercase;letter-spacing:.3px;display:inline-flex;align-items:center;gap:5px}
+.badge-new{background:var(--yellow-dim);color:var(--accent);border:1px solid rgba(var(--accent-rgb),.35)}
+.badge-cooking{background:var(--blue-bg);color:#98c0f0;border:1px solid rgba(74,122,181,.35)}
+.badge-ready{background:var(--green-bg);color:#8ad49c;border:1px solid rgba(62,115,76,.4)}
+.badge-done{background:var(--surface-2);color:var(--text-muted);border:1px solid var(--border)}
+.badge-cancelled{background:var(--red-bg);color:#f3a399;border:1px solid rgba(184,66,51,.35)}
+.order-meta{font-size:12.5px;color:var(--text-muted);margin-top:4px}
+.order-total-box{text-align:right}
+.order-total-val{font-family:var(--font-d);font-weight:900;font-size:22px;color:var(--accent)}
+.order-pay-status{font-size:11.5px;color:var(--text-muted);margin-top:2px}
+.order-items-list{border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:10px 0;margin-bottom:12px;display:flex;flex-direction:column;gap:6px}
+.order-item-line{display:flex;justify-content:space-between;gap:12px;font-size:13.5px}
+.order-item-mods{font-size:12px;color:var(--text-muted);margin-left:8px}
+.order-note-box{background:var(--yellow-dim);border-left:3px solid var(--accent);padding:7px 10px;border-radius:3px;font-size:12.5px;margin-bottom:12px}
+.order-actions{display:flex;flex-wrap:wrap;gap:8px}
+.btn-step{padding:8px 14px;border-radius:5px;font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:6px;transition:all .15s}
+.btn-confirm{background:var(--accent);color:var(--accent-fg)}
+.btn-confirm:hover{background:var(--accent-hover)}
+.btn-ready{background:var(--green);color:#fff}
+.btn-done{background:var(--surface-2);border:1px solid var(--border);color:var(--text)}
+.btn-cancel{background:transparent;border:1px solid rgba(184,66,51,.4);color:#eb958a}
+
+/* MENU TABLE */
+.menu-admin-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.menu-cat-group{margin-bottom:24px}
+.menu-cat-title{font-family:var(--font-d);font-weight:900;font-size:18px;text-transform:uppercase;color:var(--accent);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+.menu-admin-row{
+  display:grid;grid-template-columns:52px 1.6fr 90px 100px 100px;gap:12px;align-items:center;
+  padding:10px 12px;background:var(--surface);border:1px solid var(--border);border-radius:6px;margin-bottom:8px;
+}
+.menu-admin-thumb{width:52px;height:40px;object-fit:cover;border-radius:4px;background:var(--surface-2)}
+.menu-admin-name{font-weight:700;font-size:14px}
+.menu-admin-desc{font-size:12px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:420px}
+.price-input{
+  width:84px;background:var(--surface-2);border:1px solid var(--border);border-radius:4px;
+  padding:5px 8px;font-size:13px;font-weight:700;text-align:right;
+}
+.switch-pill{
+  padding:5px 10px;border-radius:16px;font-size:11.5px;font-weight:700;text-align:center;
+  background:var(--green-bg);color:#8ad49c;border:1px solid rgba(62,115,76,.4);
+}
+.switch-pill.off{background:var(--red-bg);color:#f3a399;border-color:rgba(184,66,51,.4)}
+
+/* STATS & HEATMAP */
+.best-seller-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.best-seller-row:last-child{border-bottom:none}
+.best-seller-img{width:46px;height:38px;border-radius:4px;object-fit:cover;background:var(--surface-2);flex-shrink:0}
+.heatmap-row{display:grid;grid-template-columns:100px 1fr 72px;align-items:center;gap:12px;padding:7px 0}
+.heat-bar-bg{height:10px;background:var(--surface-2);border-radius:6px;overflow:hidden}
+.heat-bar-fill{height:100%;background:var(--accent);border-radius:6px}
+
+/* FORMS */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field-group{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.field-group label{font-size:12px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.3px}
+.field-input{background:var(--surface-2);border:1px solid var(--border);border-radius:5px;padding:9px 12px;font-size:13.5px;width:100%}
+.field-input:focus{outline:none;border-color:var(--accent)}
+
+/* MODAL & TOAST */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:500;align-items:center;justify-content:center;padding:16px}
+.modal-overlay.open{display:flex}
+.modal-box{background:var(--surface);border:1px solid var(--border);border-radius:8px;max-width:460px;width:100%;padding:22px}
+.toast-msg{
+  position:fixed;bottom:22px;right:22px;background:var(--accent);color:var(--accent-fg);
+  padding:11px 18px;border-radius:6px;font-weight:700;font-size:13px;z-index:900;
+  opacity:0;transform:translateY(10px);pointer-events:none;transition:all .2s;
+}
+.toast-msg.show{opacity:1;transform:translateY(0)}
+
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:190}
+.sidebar-overlay.open{display:block}
+
+@media(max-width:960px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .main{margin-left:0}
+  .hamburger-admin{display:flex}
+  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+  .grid-2,.form-grid{grid-template-columns:1fr}
+  .menu-admin-row{grid-template-columns:44px 1fr 80px;gap:8px}
+  .menu-admin-row > :nth-child(4),.menu-admin-row > :nth-child(5){grid-column:span 1}
+}
+@media(max-width:600px){
+  .topbar{padding:0 14px}
+  .content{padding:16px 14px 40px}
+  .kpi-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <img src="../assets/images/logo.png" alt="Viking Pizzeria & Kebab" class="" />
+      <div class="sidebar-brand-txt">
+        <div class="sidebar-brand-name">Viking Pizzeria</div>
+        <div class="sidebar-brand-tag">Kontrollpanel · Sandviken</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button class="nav-item active" data-page="oversikt" onclick="showPage('oversikt')">
+        <span class="nav-item-left"><span>Översikt</span></span>
+      </button>
+      <button class="nav-item" data-page="bestallningar" onclick="showPage('bestallningar')">
+        <span class="nav-item-left"><span>Beställningar</span></span>
+        <span class="nav-badge" id="navOrderBadge"></span>
+      </button>
+      <button class="nav-item" data-page="meny" onclick="showPage('meny')">
+        <span class="nav-item-left"><span>Meny & Priser</span></span>
+      </button>
+      <button class="nav-item" data-page="statistik" onclick="showPage('statistik')">
+        <span class="nav-item-left"><span>Statistik</span></span>
+      </button>
+      <button class="nav-item" data-page="installningar" onclick="showPage('installningar')">
+        <span class="nav-item-left"><span>Inställningar</span></span>
+      </button>
+
+      <div class="sidebar-divider"></div>
+      <a class="sidebar-link" href="kds.html"><span>Köksskärm (KDS)</span></a>
+      <a class="sidebar-link" href="qr.html"><span>QR-skyltar & Swish</span></a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <a class="sidebar-link" href="../index.html"><span>Öppna kundsida</span></a>
+      <button class="sidebar-link" onclick="SiteAuth.lock()"><span>Lås terminal (PIN)</span></button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger-admin" onclick="toggleSidebar()" aria-label="Meny">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <h1 class="topbar-title" id="topbarTitle">Översikt</h1>
+      </div>
+      <div class="topbar-right">
+        <button class="status-toggle" id="acceptOrdersBtn" onclick="toggleAcceptOrders()">
+          <span class="status-dot"></span>
+          <span id="acceptOrdersLabel">Tar emot ordrar</span>
+        </button>
+        <button class="btn-primary" onclick="simulateNewOrder()">+ Testorder</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- PAGE: OVERSIKT -->
+      <section class="page active" id="page-oversikt">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Dagens försäljning</div>
+            <div class="kpi-value" id="kpiRev">0 kr</div>
+            <div class="kpi-sub up" id="kpiRevSub">Live i webbläsaren</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Aktiva ordrar</div>
+            <div class="kpi-value" id="kpiActive">0</div>
+            <div class="kpi-sub">Väntande & tillagas</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Totalt ordrar idag</div>
+            <div class="kpi-value" id="kpiCount">0</div>
+            <div class="kpi-sub" id="kpiAvgSub">Snittorder: 0 kr</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Aktuellt läge</div>
+            <div class="kpi-value" id="kpiWait">15–20 min</div>
+            <div class="kpi-sub">Estimerad väntetid</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-title">Veckans försäljning</div>
+              <span style="font-size:12px;color:var(--text-muted)">0 % provision · 100 % till er</span>
+            </div>
+            <div class="panel-body">
+              <div class="bar-chart" id="weekChart"></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-title">Senaste beställningar</div>
+              <button class="btn-ghost" onclick="showPage('bestallningar')">Visa alla</button>
+            </div>
+            <div class="panel-body" id="overviewRecentOrders"></div>
+          </div>
+        </div>
+
+        <div class="panel" id="cateringPanel">
+          <div class="panel-head">
+            <div class="panel-title">Cateringförfrågningar</div>
+            <a href="../catering.html" class="btn-ghost">Catering-formulär</a>
+          </div>
+          <div class="panel-body" id="cateringListBody"></div>
+        </div>
+      </section>
+
+      <!-- PAGE: BESTALLNINGAR -->
+      <section class="page" id="page-bestallningar">
+        <div class="filter-bar" id="orderFilterBar">
+          <button class="filter-tab active" data-filter="active" onclick="setOrderFilter('active')">Aktiva</button>
+          <button class="filter-tab" data-filter="new" onclick="setOrderFilter('new')">Nya / Bekräfta</button>
+          <button class="filter-tab" data-filter="cooking" onclick="setOrderFilter('cooking')">Tillagas</button>
+          <button class="filter-tab" data-filter="ready" onclick="setOrderFilter('ready')">Klara för hämtning</button>
+          <button class="filter-tab" data-filter="all" onclick="setOrderFilter('all')">Alla ordrar</button>
+        </div>
+        <div id="ordersListContainer"></div>
+      </section>
+
+      <!-- PAGE: MENY -->
+      <section class="page" id="page-meny">
+        <div class="menu-admin-toolbar">
+          <input type="search" id="menuAdminSearch" class="field-input" style="max-width:320px;" placeholder="Sök rätt i menyn..." oninput="renderAdminMenu()" />
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-primary" onclick="openAddItemModal()">+ Lägg till rätt</button>
+            <button class="btn-ghost" onclick="resetMenuOnly()">Återställ standardmeny</button>
+          </div>
+        </div>
+        <div id="menuAdminContainer"></div>
+      </section>
+
+      <!-- PAGE: STATISTIK -->
+      <section class="page" id="page-statistik">
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head"><div class="panel-title">Bästsäljare</div></div>
+            <div class="panel-body" id="bestSellersContainer"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><div class="panel-title">Rusningstider</div></div>
+            <div class="panel-body" id="heatmapContainer"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE: INSTÄLLNINGAR -->
+      <section class="page" id="page-installningar">
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">Restaurang & Beställningsläge</div>
+            <button class="btn-primary" onclick="saveSettingsForm()">Spara ändringar</button>
+          </div>
+          <div class="panel-body">
+            <div class="form-grid">
+              <div class="field-group">
+                <label>Restaurangnamn</label>
+                <input type="text" class="field-input" id="setName" />
+              </div>
+              <div class="field-group">
+                <label>Swish-nummer</label>
+                <input type="text" class="field-input" id="setSwish" />
+              </div>
+              <div class="field-group">
+                <label>Telefonnummer</label>
+                <input type="text" class="field-input" id="setPhone" />
+              </div>
+              <div class="field-group">
+                <label>Väntetid just nu</label>
+                <input type="text" class="field-input" id="setWaitTime" placeholder="t.ex. 15–20 min" />
+              </div>
+              <div class="field-group">
+                <label>Gatuadress</label>
+                <input type="text" class="field-input" id="setAddress" />
+              </div>
+              <div class="field-group">
+                <label>Postnummer & Stad</label>
+                <input type="text" class="field-input" id="setZipCity" />
+              </div>
+              <div class="field-group">
+                <label>Personalkod (4 siffror)</label>
+                <input type="text" maxlength="4" class="field-input" id="setPin" />
+              </div>
+              <div class="field-group">
+                <label>Bekräftelsetext till kund</label>
+                <input type="text" class="field-input" id="setIntroMsg" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">Öppettider</div>
+            <button class="btn-ghost" onclick="saveHoursForm()">Spara öppettider</button>
+          </div>
+          <div class="panel-body" id="hoursEditorContainer"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">Demo-återställning</div></div>
+          <div class="panel-body" style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;">
+            <p style="font-size:13px;color:var(--text-muted)">Återställ ordrar, menyändringar och inställningar till standardvärden.</p>
+            <button class="btn-ghost" style="border-color:rgba(184,66,51,.5);color:#eb958a" onclick="resetEverything()">Återställ all demodata</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- ADD ITEM MODAL -->
+<div class="modal-overlay" id="addItemModal">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <h2 style="font-family:var(--font-d);font-weight:900;font-size:20px;text-transform:uppercase;">Lägg till ny rätt</h2>
+      <button onclick="closeAddItemModal()" style="font-size:22px;color:var(--text-muted)">&times;</button>
+    </div>
+    <div class="field-group">
+      <label>Kategori</label>
+      <select class="field-input" id="newItemCat"></select>
+    </div>
+    <div class="field-group">
+      <label>Namn</label>
+      <input type="text" class="field-input" id="newItemName" placeholder="T.ex. Husets Special" />
+    </div>
+    <div class="field-group">
+      <label>Pris (kr)</label>
+      <input type="number" class="field-input" id="newItemPrice" value="125" />
+    </div>
+    <div class="field-group">
+      <label>Beskrivning</label>
+      <input type="text" class="field-input" id="newItemDesc" placeholder="Kort beskrivning av ingredienser..." />
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
+      <button class="btn-ghost" onclick="closeAddItemModal()">Avbryt</button>
+      <button class="btn-primary" onclick="confirmAddItem()">Spara i meny</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-msg" id="toastMsg"></div>
+
+<script src="../menu-data.js"></script>
+<script src="../store.js"></script>
+<script src="auth-guard.js"></script>
+<script>
+const CFG = window.SITE_CONFIG || {};
+const WEEK_DATA = CFG.weekData || [
+  { day: 'Mån', rev: 4200, ord: 24 },
+  { day: 'Tis', rev: 4850, ord: 28 },
+  { day: 'Ons', rev: 5100, ord: 31 },
+  { day: 'Tor', rev: 6300, ord: 36 },
+  { day: 'Fre', rev: 9400, ord: 52 },
+  { day: 'Lör', rev: 10800, ord: 59 },
+  { day: 'Sön', rev: 7900, ord: 43 }
+];
+const HEATMAP_DATA = CFG.heatmap || [
+  { hour: '11:00–13:00', label: 'Lunchrush', orders: 42, pct: 74 },
+  { hour: '13:00–16:00', label: 'Eftermiddag', orders: 19, pct: 34 },
+  { hour: '16:00–18:00', label: 'Tidig middag', orders: 38, pct: 68 },
+  { hour: '18:00–20:00', label: 'Huvudrush', orders: 58, pct: 100 },
+  { hour: '20:00–21:30', label: 'Sen middag', orders: 29, pct: 52 }
+];
+const PAGE_TITLES = {
+  oversikt: 'Översikt',
+  bestallningar: 'Beställningar',
+  meny: 'Meny & Priser',
+  statistik: 'Statistik',
+  installningar: 'Inställningar'
+};
+let currentFilter = 'active';
+
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toastMsg');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebarOverlay').classList.toggle('open');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('open');
+}
+
+function showPage(pageId) {
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + pageId));
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.page === pageId));
+  document.getElementById('topbarTitle').textContent = PAGE_TITLES[pageId] || 'Översikt';
+  closeSidebar();
+  renderAll();
+}
+
+function statusMeta(st) {
+  if (st === 'new') return { cls: 'badge-new', txt: 'Ny · Väntar' };
+  if (st === 'cooking') return { cls: 'badge-cooking', txt: CFG.cookingVerb || 'Tillagas' };
+  if (st === 'ready') return { cls: 'badge-ready', txt: 'Klar för hämtning' };
+  if (st === 'klar') return { cls: 'badge-done', txt: 'Hämtad' };
+  if (st === 'cancelled') return { cls: 'badge-cancelled', txt: 'Avbruten' };
+  return { cls: 'badge-done', txt: st || 'Okänd' };
+}
+
+function payLabel(order) {
+  if (order.paymentStatus === 'verified') return 'Swish betald';
+  if (order.paymentStatus === 'at_pickup') return 'Betalas i kassan';
+  return 'Swish inväntar kontroll';
+}
+
+function renderAll() {
+  const orders = SiteStore.getOrders();
+  const settings = SiteStore.getSettings();
+  const activeOrders = orders.filter(o => o.status === 'new' || o.status === 'cooking' || o.status === 'ready');
+  const validOrders = orders.filter(o => o.status !== 'cancelled');
+  const todayRev = validOrders.reduce((s, o) => s + (Number(o.total) || 0), 0);
+  const avg = validOrders.length ? Math.round(todayRev / validOrders.length) : 0;
+
+  document.getElementById('kpiRev').textContent = `${todayRev.toLocaleString('sv-SE')} kr`;
+  document.getElementById('kpiActive').textContent = String(activeOrders.length);
+  document.getElementById('kpiCount').textContent = String(validOrders.length);
+  document.getElementById('kpiAvgSub').textContent = `Snittorder: ${avg} kr`;
+  document.getElementById('kpiWait').textContent = settings.waitTime || '15–20 min';
+
+  const badge = document.getElementById('navOrderBadge');
+  badge.textContent = activeOrders.length ? String(activeOrders.length) : '';
+  badge.classList.toggle('zero', activeOrders.length === 0);
+
+  const acceptBtn = document.getElementById('acceptOrdersBtn');
+  const acceptLbl = document.getElementById('acceptOrdersLabel');
+  const isOpen = settings.acceptOrders !== false;
+  acceptBtn.classList.toggle('closed', !isOpen);
+  acceptLbl.textContent = isOpen ? 'Tar emot ordrar' : 'Pausad just nu';
+
+  renderWeekChart();
+  renderOverviewRecent(orders);
+  renderCateringList();
+  renderOrdersList(orders);
+  renderAdminMenu();
+  renderStats();
+  renderSettingsForm();
+  renderHoursEditor();
+}
+
+function renderWeekChart() {
+  const maxRev = Math.max(...WEEK_DATA.map(d => d.rev), 1);
+  document.getElementById('weekChart').innerHTML = WEEK_DATA.map((d, idx) => {
+    const pct = Math.max(12, Math.round((d.rev / maxRev) * 100));
+    const isToday = idx === WEEK_DATA.length - 1;
+    return `
+      <div class="bar-col ${isToday ? 'today' : ''}">
+        <div class="bar-val">${Math.round(d.rev / 1000)}k</div>
+        <div class="bar-track"><div class="bar-fill" style="height:${pct}%"></div></div>
+        <div class="bar-day">${escapeHtml(d.day)}</div>
+      </div>`;
+  }).join('');
+}
+
+function renderOverviewRecent(orders) {
+  const top = orders.slice(0, 4);
+  const wrap = document.getElementById('overviewRecentOrders');
+  if (!top.length) {
+    wrap.innerHTML = '<p style="color:var(--text-muted);font-size:13px;">Inga ordrar än.</p>';
+    return;
+  }
+  wrap.innerHTML = top.map(o => {
+    const st = statusMeta(o.status);
+    return `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);gap:10px;">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <strong style="font-family:var(--font-d);font-size:16px;">${escapeHtml(o.id)}</strong>
+            <span class="badge ${st.cls}">${escapeHtml(st.txt)}</span>
+          </div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${escapeHtml(o.customer)} · ${(o.items || []).length} artiklar · ${escapeHtml(o.tid || o.time || '')}</div>
+        </div>
+        <strong style="font-family:var(--font-d);font-size:18px;color:var(--accent);">${o.total} kr</strong>
+      </div>`;
+  }).join('');
+}
+
+function renderCateringList() {
+  const list = SiteStore.getCatering();
+  const wrap = document.getElementById('cateringListBody');
+  if (!list.length) {
+    wrap.innerHTML = '<p style="color:var(--text-muted);font-size:13px;">Inga cateringförfrågningar registrerade ännu.</p>';
+    return;
+  }
+  wrap.innerHTML = list.map(c => `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);flex-wrap:wrap;">
+      <div>
+        <div style="font-weight:700;">${escapeHtml(c.title || ((c.company || c.name || 'Förfrågan') + ' · ' + (c.guests || '—') + ' personer'))}</div>
+        <div style="font-size:12.5px;color:var(--text-muted);">${escapeHtml(c.meta || ('Datum: ' + (c.date || '—') + (c.note ? ' · ' + c.note : '')))} ${c.phone ? '· ' + escapeHtml(c.phone) : ''}</div>
+      </div>
+      <span class="badge badge-new">${c.status === 'done' ? 'Hanterad' : 'Ny förfrågan'}</span>
+    </div>
+  `).join('');
+}
+
+function setOrderFilter(filter) {
+  currentFilter = filter;
+  document.querySelectorAll('#orderFilterBar .filter-tab').forEach(b => b.classList.toggle('active', b.dataset.filter === filter));
+  renderOrdersList(SiteStore.getOrders());
+}
+
+function renderOrdersList(orders) {
+  const list = orders.filter(o => {
+    if (currentFilter === 'active') return o.status === 'new' || o.status === 'cooking' || o.status === 'ready';
+    if (currentFilter === 'all') return true;
+    return o.status === currentFilter;
+  });
+  const wrap = document.getElementById('ordersListContainer');
+  if (!list.length) {
+    wrap.innerHTML = '<div class="panel"><div class="panel-body" style="text-align:center;color:var(--text-muted);padding:34px;">Inga beställningar i denna vy.</div></div>';
+    return;
+  }
+  wrap.innerHTML = list.map(o => {
+    const st = statusMeta(o.status);
+    const itemsHtml = (o.items || []).map(it => {
+      const mods = it.mods && it.mods.length ? `<span class="order-item-mods">(${it.mods.map(escapeHtml).join(', ')})</span>` : '';
+      return `<div class="order-item-line"><span><strong>${it.qty || 1}x</strong> ${escapeHtml(it.name)} ${mods}</span><span>${it.price ? (it.price * (it.qty || 1)) + ' kr' : ''}</span></div>`;
+    }).join('');
+    const cleanPhone = SiteStore.formatSwedishWhatsApp(o.phone);
+    const smsHref = SiteStore.formatSwedishSMS(o.phone, `Hej ${o.customer}! Din beställning ${o.id} hos ${CFG.brandShort || CFG.brandName || 'oss'} är nu klar för upphämtning.`);
+    return `
+      <div class="order-card status-${escapeHtml(o.status)}">
+        <div class="order-top">
+          <div>
+            <div class="order-id-row">
+              <span class="order-num">${escapeHtml(o.id)}</span>
+              <span class="badge ${st.cls}">${escapeHtml(st.txt)}</span>
+              <span class="badge badge-done">${escapeHtml(o.pickupTime || 'Snarast')}</span>
+            </div>
+            <div class="order-meta">${escapeHtml(o.customer)} · ${escapeHtml(o.phone)} · inkommen ${escapeHtml(o.tid || o.time || '')}</div>
+          </div>
+          <div class="order-total-box">
+            <div class="order-total-val">${o.total} kr</div>
+            <div class="order-pay-status">${escapeHtml(payLabel(o))}</div>
+          </div>
+        </div>
+        <div class="order-items-list">${itemsHtml}</div>
+        ${o.note ? `<div class="order-note-box">Notis: ${escapeHtml(o.note)}</div>` : ''}
+        <div class="order-actions">
+          ${o.status === 'new' ? `<button class="btn-step btn-confirm" onclick="setOrderStatus('${escapeHtml(o.id)}','cooking')">Bekräfta & Tillaga</button>` : ''}
+          ${o.status === 'cooking' ? `<button class="btn-step btn-ready" onclick="setOrderStatus('${escapeHtml(o.id)}','ready')">Markera Klar</button>` : ''}
+          ${o.status === 'ready' ? `<button class="btn-step btn-done" onclick="setOrderStatus('${escapeHtml(o.id)}','klar')">Markera Hämtad</button>` : ''}
+          <a class="btn-step btn-done" href="https://wa.me/${cleanPhone}?text=${encodeURIComponent('Hej ' + o.customer + '! Din beställning ' + o.id + ' är redo.')}" target="_blank" rel="noopener">WhatsApp</a>
+          <a class="btn-step btn-done" href="${smsHref}">SMS</a>
+          ${o.status !== 'klar' && o.status !== 'cancelled' ? `<button class="btn-step btn-cancel" onclick="setOrderStatus('${escapeHtml(o.id)}','cancelled')">Avbryt</button>` : ''}
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function setOrderStatus(id, status) {
+  SiteStore.updateOrderStatus(id, status);
+  showToast(`Order ${id} uppdaterad`);
+  renderAll();
+}
+
+function simulateNewOrder() {
+  const menu = SiteStore.getMenu();
+  const flatItems = [];
+  menu.forEach(c => (c.items || []).forEach(it => { if (it.active !== false) flatItems.push(it); }));
+  const pick = flatItems[Math.floor(Math.random() * Math.max(flatItems.length, 1))] || { name: 'Husets Special', price: 129, mods: [] };
+  const orders = SiteStore.getOrders();
+  let maxN = 1040;
+  orders.forEach(o => {
+    const n = parseInt(String(o.id || '').replace(/\D/g, ''), 10);
+    if (!isNaN(n) && n >= maxN) maxN = n;
+  });
+  const now = new Date();
+  const hhmm = now.toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' });
+  const newOrder = {
+    id: '#' + (maxN + 1),
+    customer: 'Testkund (' + hhmm + ')',
+    phone: '070-123 45 67',
+    tid: hhmm,
+    pickupTime: 'Snarast (15–20 min)',
+    items: [{ qty: 1, name: pick.name, price: pick.price, mods: [] }],
+    total: pick.price,
+    kanal: 'Swish',
+    paymentStatus: 'unverified',
+    status: 'new',
+    elapsedSec: 0,
+    note: 'Demoorder skapad från kontrollpanelen'
+  };
+  SiteStore.addOrder(newOrder);
+  showToast(`Ny testorder ${newOrder.id} tillagd`);
+  renderAll();
+}
+
+function toggleAcceptOrders() {
+  const s = SiteStore.getSettings();
+  s.acceptOrders = s.acceptOrders === false ? true : false;
+  SiteStore.saveSettings(s);
+  showToast(s.acceptOrders ? 'Beställningar aktiverade' : 'Beställningar pausade');
+  renderAll();
+}
+
+function renderAdminMenu() {
+  const q = (document.getElementById('menuAdminSearch').value || '').trim().toLowerCase();
+  const menu = SiteStore.getMenu();
+  const fallbackImg = CFG.defaultImg || '../assets/images/hero.jpg';
+  const wrap = document.getElementById('menuAdminContainer');
+  wrap.innerHTML = menu.map((cat, ci) => {
+    const items = (cat.items || []).filter(it => !q || it.name.toLowerCase().includes(q) || (it.desc || '').toLowerCase().includes(q));
+    if (!items.length) return '';
+    return `
+      <div class="menu-cat-group">
+        <div class="menu-cat-title">${escapeHtml(cat.label || cat.category || 'Kategori')} (${items.length})</div>
+        ${items.map(it => {
+          const origIdx = cat.items.indexOf(it);
+          const src = it.img ? `../${it.img}` : fallbackImg;
+          return `
+            <div class="menu-admin-row">
+              <img class="menu-admin-thumb" src="${escapeHtml(src)}" alt="${escapeHtml(it.name)}" onerror="this.src='${escapeHtml(fallbackImg)}'" />
+              <div>
+                <div class="menu-admin-name">${escapeHtml(it.name)}</div>
+                <div class="menu-admin-desc">${escapeHtml(it.desc || '')}</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:4px;">
+                <input type="number" class="price-input" value="${Number(it.price) || 0}" onchange="updateItemPrice(${ci},${origIdx},this.value)" />
+                <span style="font-size:12px;color:var(--text-muted)">kr</span>
+              </div>
+              <button class="switch-pill ${it.active === false ? 'off' : ''}" onclick="toggleItemActive(${ci},${origIdx})">
+                ${it.active === false ? 'Slutsåld' : 'Tillgänglig'}
+              </button>
+              <button class="btn-ghost" style="padding:5px 8px;font-size:11px;" onclick="deleteMenuItem(${ci},${origIdx})">Ta bort</button>
+            </div>`;
+        }).join('')}
+      </div>`;
+  }).join('') || '<p style="color:var(--text-muted);">Inga matchande rätter.</p>';
+}
+
+function updateItemPrice(ci, ii, val) {
+  const menu = SiteStore.getMenu();
+  const num = parseInt(val, 10);
+  if (menu[ci] && menu[ci].items[ii] && !isNaN(num) && num >= 0) {
+    menu[ci].items[ii].price = num;
+    SiteStore.saveMenu(menu);
+    showToast('Pris sparat');
+  }
+}
+
+function toggleItemActive(ci, ii) {
+  const menu = SiteStore.getMenu();
+  if (menu[ci] && menu[ci].items[ii]) {
+    menu[ci].items[ii].active = menu[ci].items[ii].active === false ? true : false;
+    SiteStore.saveMenu(menu);
+    showToast(menu[ci].items[ii].active ? 'Rätt tillgänglig i menyn' : 'Rätt markerad som slutsåld');
+    renderAdminMenu();
+  }
+}
+
+function deleteMenuItem(ci, ii) {
+  const menu = SiteStore.getMenu();
+  if (menu[ci] && menu[ci].items[ii]) {
+    const name = menu[ci].items[ii].name;
+    menu[ci].items.splice(ii, 1);
+    SiteStore.saveMenu(menu);
+    showToast(`Tog bort "${name}"`);
+    renderAdminMenu();
+  }
+}
+
+function openAddItemModal() {
+  const menu = SiteStore.getMenu();
+  document.getElementById('newItemCat').innerHTML = menu.map((c, idx) => `<option value="${idx}">${escapeHtml(c.label || c.category || 'Kategori')}</option>`).join('');
+  document.getElementById('addItemModal').classList.add('open');
+}
+function closeAddItemModal() { document.getElementById('addItemModal').classList.remove('open'); }
+function confirmAddItem() {
+  const menu = SiteStore.getMenu();
+  const ci = parseInt(document.getElementById('newItemCat').value, 10) || 0;
+  const name = document.getElementById('newItemName').value.trim();
+  const price = parseInt(document.getElementById('newItemPrice').value, 10) || 125;
+  const desc = document.getElementById('newItemDesc').value.trim();
+  if (!name || !menu[ci]) return;
+  menu[ci].items.unshift({
+    id: 'custom-' + Date.now(),
+    name,
+    price,
+    desc,
+    img: (CFG.defaultImg || '../assets/images/hero.jpg').replace(/^\.\.\//, ''),
+    active: true
+  });
+  SiteStore.saveMenu(menu);
+  closeAddItemModal();
+  document.getElementById('newItemName').value = '';
+  document.getElementById('newItemDesc').value = '';
+  showToast(`"${name}" tillagd i menyn`);
+  renderAdminMenu();
+}
+
+function resetMenuOnly() {
+  try { localStorage.removeItem(SiteStore.KEYS.MENU); } catch (e) {}
+  SiteStore.getMenu(typeof MENU !== 'undefined' ? MENU : []);
+  showToast('Standardmenyn återställd');
+  renderAdminMenu();
+}
+
+function renderStats() {
+  const best = CFG.baseBestSellers || [];
+  const wrap = document.getElementById('bestSellersContainer');
+  const fallbackImg = CFG.defaultImg || '../assets/images/hero.jpg';
+  wrap.innerHTML = best.map((b, i) => `
+    <div class="best-seller-row">
+      <strong style="width:20px;color:var(--accent);font-family:var(--font-d);font-size:17px;">${i + 1}</strong>
+      <img class="best-seller-img" src="../${escapeHtml((b.img || '').replace(/^\.\.\//, ''))}" onerror="this.src='${escapeHtml(fallbackImg)}'" alt="${escapeHtml(b.name)}" />
+      <div style="flex:1;min-width:0;">
+        <div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(b.name)}</div>
+        <div style="font-size:11.5px;color:var(--text-muted);">${escapeHtml(b.cat || '')} · ${b.sold} sålda</div>
+      </div>
+      <strong style="font-family:var(--font-d);font-size:16px;">${Number(b.rev || 0).toLocaleString('sv-SE')} kr</strong>
+    </div>
+  `).join('');
+
+  document.getElementById('heatmapContainer').innerHTML = HEATMAP_DATA.map(h => `
+    <div class="heatmap-row">
+      <div>
+        <div style="font-size:12.5px;font-weight:700;">${escapeHtml(h.hour)}</div>
+        <div style="font-size:11px;color:var(--text-muted);">${escapeHtml(h.label)}</div>
+      </div>
+      <div class="heat-bar-bg"><div class="heat-bar-fill" style="width:${h.pct}%"></div></div>
+      <div style="text-align:right;font-size:12px;font-weight:700;">${h.orders} st</div>
+    </div>
+  `).join('');
+}
+
+function renderSettingsForm() {
+  const s = SiteStore.getSettings();
+  document.getElementById('setName').value = s.name || '';
+  document.getElementById('setSwish').value = s.swish || '';
+  document.getElementById('setPhone').value = s.phone || '';
+  document.getElementById('setWaitTime').value = s.waitTime || '';
+  document.getElementById('setAddress').value = s.address || '';
+  document.getElementById('setZipCity').value = s.zipCity || '';
+  document.getElementById('setPin').value = s.staffPin || '1234';
+  document.getElementById('setIntroMsg').value = s.introMsg || '';
+}
+
+function saveSettingsForm() {
+  const s = SiteStore.getSettings();
+  s.name = document.getElementById('setName').value.trim() || s.name;
+  s.swish = document.getElementById('setSwish').value.trim() || s.swish;
+  s.phone = document.getElementById('setPhone').value.trim() || s.phone;
+  s.waitTime = document.getElementById('setWaitTime').value.trim() || s.waitTime;
+  s.address = document.getElementById('setAddress').value.trim() || s.address;
+  s.zipCity = document.getElementById('setZipCity').value.trim() || s.zipCity;
+  const pin = document.getElementById('setPin').value.trim();
+  if (/^\d{4}$/.test(pin)) s.staffPin = pin;
+  s.introMsg = document.getElementById('setIntroMsg').value.trim();
+  SiteStore.saveSettings(s);
+  showToast('Inställningar sparade');
+  renderAll();
+}
+
+function renderHoursEditor() {
+  const hours = SiteStore.getHours();
+  document.getElementById('hoursEditorContainer').innerHTML = hours.map((h, i) => `
+    <div style="display:grid;grid-template-columns:130px 1fr 1fr;gap:10px;align-items:center;margin-bottom:8px;">
+      <input type="text" class="field-input" value="${escapeHtml(h.day)}" data-hr-day="${i}" />
+      <input type="text" class="field-input" value="${escapeHtml(h.time)}" data-hr-time="${i}" />
+      <input type="text" class="field-input" value="${escapeHtml(h.note || '')}" data-hr-note="${i}" placeholder="Notis (valfri)" />
+    </div>
+  `).join('');
+}
+
+function saveHoursForm() {
+  const hours = SiteStore.getHours();
+  const next = hours.map((h, i) => ({
+    day: document.querySelector(`[data-hr-day="${i}"]`)?.value.trim() || h.day,
+    time: document.querySelector(`[data-hr-time="${i}"]`)?.value.trim() || h.time,
+    note: document.querySelector(`[data-hr-note="${i}"]`)?.value.trim() || ''
+  }));
+  SiteStore.saveHours(next);
+  showToast('Öppettider sparade');
+}
+
+function resetEverything() {
+  SiteStore.resetAll();
+  showToast('All demodata återställd');
+  renderAll();
+}
+
+window.addEventListener('storage', () => renderAll());
+document.addEventListener('DOMContentLoaded', renderAll);
+</script>
+</body>
+</html>

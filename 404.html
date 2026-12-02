@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>404 — Sidan hittades inte | Viking Pizzeria & Kebab</title>
+  <meta name="description" content="Sidan du letar efter finns inte. Gå tillbaka till Viking Pizzeria & Kebab startsida." />
+  <meta name="robots" content="noindex, follow" />
+  <meta name="theme-color" content="#101216" />
+  <link rel="icon" type="image/png" href="assets/images/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .error-page {
+      min-height: calc(100vh - 72px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 24px;
+    }
+    .error-inner { text-align: center; max-width: 520px; }
+    .error-code {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: clamp(96px, 20vw, 148px);
+      line-height: 1;
+      color: var(--accent);
+      letter-spacing: -4px;
+      margin: 0 0 16px;
+    }
+    .error-heading {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 28px;
+      color: var(--ink);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin: 0 0 14px;
+    }
+    .error-body {
+      font-family: var(--font-body);
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--ink-muted);
+      margin: 0 0 36px;
+    }
+    .error-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .error-btn-primary {
+      display: inline-block;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: var(--accent);
+      color: var(--accent-fg);
+      padding: 14px 28px;
+      border: 2px solid var(--accent);
+    }
+    .error-btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .error-btn-secondary {
+      display: inline-block;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: transparent;
+      color: var(--ink);
+      padding: 14px 28px;
+      border: 2px solid var(--border);
+    }
+    .error-btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+    .error-rule { width: 48px; height: 3px; background: var(--accent); margin: 0 auto 32px; }
+  </style>
+</head>
+<body>
+
+  <nav class="site-nav">
+    <a href="index.html" class="nav-brand" aria-label="Startsida">
+      <img src="assets/images/logo.png" alt="Viking Pizzeria & Kebab" class="" />
+      <span class="nav-brand-title">VIKING PIZZERIA</span>
+    </a>
+    <div class="nav-links" id="navLinks">
+      <a href="menu.html">Meny</a>
+      <a href="om-oss.html">Om oss</a>
+      <a href="catering.html">Catering</a>
+      <a href="hitta-hit.html">Hitta hit</a>
+    </div>
+    <div class="nav-actions">
+      <a href="menu.html" class="btn-nav-order">Beställ online</a>
+      <button class="nav-hamburger" id="hamburger" aria-label="Meny">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <main class="error-page page-top">
+    <div class="error-inner">
+      <div class="error-code">404</div>
+      <div class="error-rule"></div>
+      <h1 class="error-heading">Sidan hittades inte</h1>
+      <p class="error-body">
+        Sidan du försökte nå finns tyvärr inte eller har flyttats. Gå tillbaka till startsidan eller direkt till vår meny.
+      </p>
+      <div class="error-actions">
+        <a href="index.html" class="error-btn-primary">Startsida</a>
+        <a href="menu.html" class="error-btn-secondary">Se meny</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-row">
+        <div>
+          <span style="font-family:var(--font-display);font-weight:900;font-size:18px;">VIKING PIZZERIA</span>
+          <p style="font-size:13px;color:var(--ink-muted);margin-top:4px;">Storgatan 22, 811 34 Sandviken</p>
+        </div>
+        <div style="display:flex;gap:18px;font-size:13px;font-weight:600;text-transform:uppercase;">
+          <a href="menu.html">Meny</a>
+          <a href="om-oss.html">Om oss</a>
+          <a href="catering.html">Catering</a>
+          <a href="hitta-hit.html">Hitta hit</a>
+        </div>
+      </div>
+      <div class="footer-copy">
+        &copy; 2026 Viking Pizzeria & Kebab.
+      </div>
+    </div>
+  </footer>
+
+  <script src="menu-data.js"></script>
+  <script src="store.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

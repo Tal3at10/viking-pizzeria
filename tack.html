@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orderstatus — Viking Pizzeria & Kebab</title>
+  <meta name="description" content="Följ din beställning i realtid hos Viking Pizzeria & Kebab på Storgatan 22 i Sandviken." />
+  <meta name="robots" content="noindex, follow" />
+  <meta name="theme-color" content="#101216" />
+  <link rel="icon" type="image/png" href="assets/images/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .confirm-page {
+      min-height: calc(100vh - var(--nav-h));
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: calc(var(--nav-h) + 32px) 20px 60px;
+    }
+    .confirm-inner { text-align: center; max-width: 560px; width: 100%; }
+    .confirm-check { display: flex; align-items: center; justify-content: center; margin: 0 auto 18px; }
+    .confirm-heading {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: clamp(30px, 6vw, 42px);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--ink);
+      line-height: 1.08;
+      margin: 0 0 8px;
+    }
+    .confirm-subtitle {
+      font-family: var(--font-body);
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: var(--ink-muted);
+      margin: 0 auto 24px;
+      max-width: 460px;
+    }
+    .tracker-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px 18px;
+      margin-bottom: 18px;
+    }
+    .tracker-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; position: relative; }
+    .tracker-step { display: flex; flex-direction: column; align-items: center; gap: 8px; position: relative; z-index: 2; }
+    .tracker-dot {
+      width: 30px; height: 30px; border-radius: 50%;
+      background: var(--surface-2); border: 2px solid var(--border); color: var(--ink-muted);
+      font-family: var(--font-display); font-weight: 800; font-size: 14px;
+      display: flex; align-items: center; justify-content: center; transition: all 0.25s ease;
+    }
+    .tracker-label { font-size: 11.5px; font-weight: 600; color: var(--ink-muted); text-align: center; line-height: 1.25; }
+    .tracker-step.done .tracker-dot { background: #192b1d; border-color: #3d7a4a; color: #8cc999; }
+    .tracker-step.done .tracker-label { color: var(--ink-muted); }
+    .tracker-step.active .tracker-dot {
+      background: var(--accent); border-color: var(--accent); color: var(--accent-fg);
+      box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.16);
+    }
+    .tracker-step.active .tracker-label { color: var(--ink); font-weight: 700; }
+    .tracker-step.ready-active .tracker-dot {
+      background: #3d8b4f; border-color: #3d8b4f; color: #fff;
+      box-shadow: 0 0 0 4px rgba(61, 139, 79, 0.2);
+    }
+    .tracker-step.ready-active .tracker-label { color: #8cc999; font-weight: 700; }
+
+    .status-pill-tack {
+      font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 4px;
+      text-transform: uppercase; letter-spacing: 0.4px; white-space: nowrap;
+    }
+    .pill-pending { background: rgba(var(--accent-rgb), 0.12); color: var(--accent); border: 1px solid rgba(var(--accent-rgb), 0.38); }
+    .pill-verified { background: #141f17; color: #8cc999; border: 1px solid #233b2a; }
+    .pill-pickup { background: var(--surface-2); color: var(--ink); border: 1px solid var(--border); }
+    .pill-canceled { background: #261210; color: #e57373; border: 1px solid #4a1d1d; }
+
+    .tack-swish-box {
+      background: #0f1c24; border: 1px solid #1a3d52; border-radius: 8px;
+      padding: 16px 18px; margin-bottom: 18px; text-align: left; display: none;
+    }
+    .tack-swish-grid { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .tack-qr-only-desktop {
+      background: #fff; padding: 8px; border-radius: 6px; width: 96px; height: 96px;
+      flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    }
+    .tack-qr-only-desktop svg { width: 100%; height: 100%; }
+    @media (max-width: 640px) { .tack-qr-only-desktop { display: none; } }
+
+    .confirm-receipt {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+      padding: 20px 22px; margin-bottom: 18px; text-align: left;
+    }
+    .confirm-info-row {
+      display: flex; align-items: flex-start; gap: 10px;
+      font-family: var(--font-body); font-size: 13.5px; color: var(--ink-muted); line-height: 1.5; padding: 6px 0;
+    }
+    .confirm-info-row + .confirm-info-row { border-top: 1px solid var(--border); }
+    .confirm-info-label {
+      color: var(--accent); font-weight: 700; white-space: nowrap; flex-shrink: 0;
+      font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; min-width: 92px;
+    }
+    .confirm-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 22px; }
+    .confirm-btn-primary {
+      display: inline-block; font-family: var(--font-display); font-weight: 800; font-size: 16px;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      background: var(--accent); color: var(--accent-fg); padding: 12px 28px;
+      border: 2px solid var(--accent); border-radius: 4px; transition: background 0.15s;
+    }
+    .confirm-btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .confirm-btn-secondary {
+      display: inline-block; font-family: var(--font-display); font-weight: 800; font-size: 16px;
+      letter-spacing: 0.06em; text-transform: uppercase; background: transparent; color: var(--ink);
+      padding: 12px 28px; border: 2px solid var(--border); border-radius: 4px; transition: border-color 0.15s, color 0.15s;
+    }
+    .confirm-btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+  </style>
+</head>
+<body>
+
+  <nav class="site-nav">
+    <a href="index.html" class="nav-brand" aria-label="Startsida">
+      <img src="assets/images/logo.png" alt="Viking Pizzeria & Kebab" class="" />
+      <span class="nav-brand-title">VIKING PIZZERIA</span>
+    </a>
+    <div class="nav-links" id="navLinks">
+      <a href="menu.html">Meny</a>
+      <a href="om-oss.html">Om oss</a>
+      <a href="catering.html">Catering</a>
+      <a href="hitta-hit.html">Hitta hit</a>
+    </div>
+    <div class="nav-actions">
+      <a href="menu.html" class="btn-nav-order">Beställ online</a>
+      <button class="nav-hamburger" id="hamburger" aria-label="Meny">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <main class="confirm-page">
+    <div class="confirm-inner">
+
+      <div class="confirm-check" id="tackIconWrap">
+        <svg width="58" height="58" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <circle id="tackIconCircle" cx="32" cy="32" r="29" stroke="currentColor" stroke-width="3" />
+          <polyline id="tackIconMark" points="20,33 28,41 44,24" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </div>
+
+      <h1 class="confirm-heading" id="tackMainHeading">Order mottagen!</h1>
+      <p class="confirm-subtitle" id="tackMainSubtitle">Köket tar emot din beställning och uppdaterar statusen här i realtid.</p>
+
+      <div class="tracker-card" id="trackerCard">
+        <div class="tracker-steps">
+          <div class="tracker-step active" id="stepMottagen">
+            <div class="tracker-dot" id="dotMottagen">1</div>
+            <div class="tracker-label">Mottagen<br>av köket</div>
+          </div>
+          <div class="tracker-step" id="stepCooking">
+            <div class="tracker-dot" id="dotCooking">2</div>
+            <div class="tracker-label">I ugnen & köket</div>
+          </div>
+          <div class="tracker-step" id="stepReady">
+            <div class="tracker-dot" id="dotReady">3</div>
+            <div class="tracker-label">Klar att<br>hämtas</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tack-swish-box" id="tackSwishReminder">
+        <div class="tack-swish-grid">
+          <div style="flex:1;min-width:0;">
+            <div style="font-family:var(--font-display);font-weight:800;font-size:16px;text-transform:uppercase;color:#7bd5f7;margin-bottom:4px;">Swisha innan upphämtning</div>
+            <div style="font-size:12.5px;color:#b8cedc;line-height:1.55;margin-bottom:10px;">
+              Har du inte hunnit swisha än? Skicka <strong style="color:#fff;" id="tackSwishAmt">0 kr</strong> till <strong style="color:#fff;" data-store-swish id="tackSwishNum">123 456 78 90</strong> och märk med <strong style="color:#fff;" id="tackSwishMsg">Order</strong>. Så fort köket ser betalningen startar tillagningen.
+            </div>
+            <button type="button" class="btn-copy-swish" id="btnTackCopySwish" style="max-width:260px;">
+              <span id="btnTackCopyLabel">Kopiera Swish-nummer</span>
+            </button>
+          </div>
+          <div class="tack-qr-only-desktop" id="tackSwishQr"></div>
+        </div>
+      </div>
+
+      <div id="dynamicOrderBox" class="confirm-receipt" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:14px;flex-wrap:wrap;">
+          <div>
+            <span style="font-family:var(--font-display);font-weight:900;font-size:24px;color:var(--accent);" id="tackOrderRef">#1021</span>
+            <div style="font-size:12px;color:var(--ink-muted);" id="tackCustomerName"></div>
+          </div>
+          <span class="status-pill-tack pill-pending" id="tackPaymentBadge">Inväntar bekräftelse</span>
+        </div>
+        <div id="tackOrderItems" style="font-size:13px;line-height:1.7;margin-bottom:14px;color:var(--ink);"></div>
+        <div style="display:flex;justify-content:space-between;font-weight:700;font-size:15px;border-top:1px solid var(--border);padding-top:10px;">
+          <span>Totalt</span>
+          <span style="color:var(--accent);" id="tackOrderTotal">0 kr</span>
+        </div>
+      </div>
+
+      <div class="confirm-receipt">
+        <div class="confirm-info-row">
+          <span class="confirm-info-label">Avhämtning:</span>
+          <span><span data-store-address>Storgatan 22</span>, 811 34 Sandviken</span>
+        </div>
+        <div class="confirm-info-row">
+          <span class="confirm-info-label">Upphämtning:</span>
+          <span id="tackPickupTime">Snarast (ca 15–20 min)</span>
+        </div>
+        <div class="confirm-info-row">
+          <span class="confirm-info-label">Frågor?</span>
+          <span>Ring: <a href="tel:026255522" data-store-phone style="color:var(--accent); text-decoration:none;">026-25 55 22</a></span>
+        </div>
+      </div>
+
+      <div class="confirm-actions">
+        <a href="menu.html" class="confirm-btn-primary">Beställ mer</a>
+        <a href="hitta-hit.html" class="confirm-btn-secondary">Hitta till oss</a>
+      </div>
+
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-row">
+        <div>
+          <span style="font-family:var(--font-display);font-weight:900;font-size:18px;">VIKING PIZZERIA</span>
+          <p style="font-size:13px;color:var(--ink-muted);margin-top:4px;"><span data-store-address>Storgatan 22</span>, 811 34 Sandviken</p>
+        </div>
+        <div style="display:flex;gap:18px;font-size:13px;font-weight:600;text-transform:uppercase;">
+          <a href="menu.html">Meny</a>
+          <a href="om-oss.html">Om oss</a>
+          <a href="catering.html">Catering</a>
+          <a href="hitta-hit.html">Hitta hit</a>
+        </div>
+      </div>
+      <div class="footer-copy">
+        &copy; 2026 Viking Pizzeria & Kebab.
+      </div>
+    </div>
+  </footer>
+
+  <script src="qrcode.min.js"></script>
+  <script src="menu-data.js"></script>
+  <script src="store.js"></script>
+  <script src="app.js"></script>
+  <script>
+    (function() {
+      const cfg = window.SITE_CONFIG || {};
+      const accentHex = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#f0b429';
+      const slugPrefix = (cfg.slug || 'demo').replace(/[^a-z0-9_-]/gi, '_');
+      const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+      function resolveTrackedOrder() {
+        const params = new URLSearchParams(window.location.search);
+        const queryOrder = params.get('order');
+        if (queryOrder && typeof SiteStore !== 'undefined' && SiteStore.getOrderById) {
+          const found = SiteStore.getOrderById(queryOrder);
+          if (found) return found;
+        }
+        try {
+          const raw = sessionStorage.getItem(`${slugPrefix}_last_order`);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.id && typeof SiteStore !== 'undefined' && SiteStore.getOrderById) {
+              const live = SiteStore.getOrderById(parsed.id);
+              if (live) return live;
+            }
+            if (parsed) {
+              return {
+                id: parsed.id, customer: parsed.name, phone: parsed.phone,
+                pickupTime: parsed.time, kanal: parsed.payment,
+                paymentStatus: parsed.paymentStatus || 'unverified',
+                total: parsed.total, status: 'new', items: parsed.items || []
+              };
+            }
+          }
+        } catch (e) {}
+        if (typeof SiteStore !== 'undefined') {
+          const all = SiteStore.getOrders();
+          if (all.length) return all[0];
+        }
+        return null;
+      }
+
+      function setStepState(elId, dotId, state, numLabel) {
+        const el = document.getElementById(elId);
+        const dot = document.getElementById(dotId);
+        if (!el || !dot) return;
+        el.className = 'tracker-step' + (state ? ' ' + state : '');
+        dot.textContent = state === 'done' ? '✓' : numLabel;
+      }
+
+      function renderLiveTracker() {
+        const order = resolveTrackedOrder();
+        if (!order) return;
+
+        const s = typeof SiteStore !== 'undefined' ? SiteStore.getSettings() : { swish: '123 456 78 90', phone: '026-25 55 22', address: 'Storgatan 22', name: 'Viking Pizzeria & Kebab' };
+        const box = document.getElementById('dynamicOrderBox');
+        if (box) box.style.display = 'block';
+
+        const ref = order.id || '#1021';
+        const cleanNum = ref.replace(/^#/, '');
+        document.getElementById('tackOrderRef').textContent = ref;
+        document.getElementById('tackCustomerName').textContent = `${order.customer || ''}${order.phone ? ' · ' + order.phone : ''}`;
+        document.getElementById('tackOrderTotal').textContent = `${order.total} kr`;
+        if (order.pickupTime) document.getElementById('tackPickupTime').textContent = order.pickupTime;
+
+        const itemsEl = document.getElementById('tackOrderItems');
+        if (itemsEl && Array.isArray(order.items)) {
+          itemsEl.innerHTML = order.items.map(it => `
+            <div style="display:flex;justify-content:space-between;padding:3px 0;gap:8px;">
+              <span><strong>${Number(it.qty) || 1}×</strong> ${esc(it.name)} ${it.mods?.length ? '<span style="font-size:11px;color:var(--ink-muted);">(' + esc(it.mods.join(', ')) + ')</span>' : ''}</span>
+              <span style="white-space:nowrap;">${(Number(it.price) || 0) * (Number(it.qty) || 1)} kr</span>
+            </div>
+          `).join('');
+        }
+
+        const heading = document.getElementById('tackMainHeading');
+        const sub = document.getElementById('tackMainSubtitle');
+        const badge = document.getElementById('tackPaymentBadge');
+        const swishBox = document.getElementById('tackSwishReminder');
+        const trackerCard = document.getElementById('trackerCard');
+        const circle = document.getElementById('tackIconCircle');
+        const mark = document.getElementById('tackIconMark');
+
+        const isSwish = (order.kanal || '').toLowerCase().includes('swish');
+        const status = order.status || 'new';
+
+        trackerCard.style.display = status === 'avbruten' ? 'none' : 'block';
+        const strokeCol = (status === 'ready' || status === 'klar') ? '#4caf50' : status === 'avbruten' ? '#e57373' : accentHex;
+        circle.setAttribute('stroke', strokeCol);
+        mark.setAttribute('stroke', strokeCol);
+
+        if (status === 'new') {
+          heading.textContent = `Order ${ref} mottagen`;
+          sub.textContent = isSwish
+            ? 'Köket stämmer nu av din Swish-betalning och startar tillagningen direkt.'
+            : 'Köket har tagit emot din beställning och förbereder den inför upphämtning.';
+          setStepState('stepMottagen', 'dotMottagen', 'active', '1');
+          setStepState('stepCooking', 'dotCooking', '', '2');
+          setStepState('stepReady', 'dotReady', '', '3');
+
+          if (isSwish) {
+            badge.className = 'status-pill-tack pill-pending';
+            badge.textContent = 'Swish · Stäms av i köket';
+            swishBox.style.display = 'block';
+            document.getElementById('tackSwishAmt').textContent = `${order.total} kr`;
+            document.getElementById('tackSwishNum').textContent = s.swish || '123 456 78 90';
+            document.getElementById('tackSwishMsg').textContent = `Order ${cleanNum}`;
+            document.getElementById('btnTackCopyLabel').textContent = `Kopiera Swish (${s.swish || '123 456 78 90'})`;
+
+            const qrEl = document.getElementById('tackSwishQr');
+            if (qrEl && typeof qrcode === 'function') {
+              const payload = typeof SiteStore !== 'undefined' && SiteStore.buildSwishQrPayload
+                ? SiteStore.buildSwishQrPayload(s.swish, order.total, `Order ${cleanNum}`, 0)
+                : `C1234567890;${order.total};Order%20${cleanNum};0`;
+              const q = qrcode(0, 'M');
+              q.addData(payload);
+              q.make();
+              qrEl.innerHTML = q.createSvgTag(3, 0);
+            }
+          } else {
+            badge.className = 'status-pill-tack pill-pickup';
+            badge.textContent = `Betalas vid hämtning (${order.total} kr)`;
+            swishBox.style.display = 'none';
+          }
+        } else if (status === 'cooking' || status === 'kö') {
+          heading.textContent = 'Din mat tillagas hos Viking Pizzeria';
+          sub.textContent = `Order ${ref} är bekräftad av köket och Vi gräddar & grillar på Storgatan 22 just nu.`;
+          setStepState('stepMottagen', 'dotMottagen', 'done', '1');
+          setStepState('stepCooking', 'dotCooking', 'active', '2');
+          setStepState('stepReady', 'dotReady', '', '3');
+          swishBox.style.display = 'none';
+          if (isSwish) {
+            badge.className = 'status-pill-tack pill-verified';
+            badge.textContent = 'Swish bekräftad · Tillagas';
+          } else {
+            badge.className = 'status-pill-tack pill-pickup';
+            badge.textContent = 'Bekräftad · Betalas vid hämtning';
+          }
+        } else if (status === 'ready') {
+          heading.textContent = 'Din mat är klar att hämtas!';
+          sub.textContent = `Välkommen in till kassan på ${s.address || 'Storgatan 22'} och uppge ${ref}.`;
+          setStepState('stepMottagen', 'dotMottagen', 'done', '1');
+          setStepState('stepCooking', 'dotCooking', 'done', '2');
+          setStepState('stepReady', 'dotReady', 'ready-active', '3');
+          swishBox.style.display = 'none';
+          badge.className = 'status-pill-tack pill-verified';
+          badge.textContent = isSwish ? 'Klar att hämtas (Betald)' : `Klar · Betala ${order.total} kr i kassan`;
+        } else if (status === 'klar') {
+          heading.textContent = 'Utlämnad — Smaklig måltid!';
+          sub.textContent = `Order ${ref} är utlämnad. Varmt välkommen åter till ${s.name || 'Viking Pizzeria & Kebab'}!`;
+          setStepState('stepMottagen', 'dotMottagen', 'done', '1');
+          setStepState('stepCooking', 'dotCooking', 'done', '2');
+          setStepState('stepReady', 'dotReady', 'done', '3');
+          swishBox.style.display = 'none';
+          badge.className = 'status-pill-tack pill-verified';
+          badge.textContent = 'Slutförd & utlämnad';
+        } else if (status === 'avbruten') {
+          heading.textContent = 'Beställningen avbröts';
+          sub.textContent = `Order ${ref} avbröts av köket. Ring oss på ${s.phone || '026-25 55 22'} vid frågor.`;
+          swishBox.style.display = 'none';
+          badge.className = 'status-pill-tack pill-canceled';
+          badge.textContent = 'Avbruten';
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        renderLiveTracker();
+        const copyBtn = document.getElementById('btnTackCopySwish');
+        if (copyBtn) {
+          copyBtn.addEventListener('click', () => {
+            const s = typeof SiteStore !== 'undefined' ? SiteStore.getSettings() : { swish: '123 456 78 90' };
+            const rawNum = (s.swish || '123 456 78 90').replace(/\s+/g, '');
+            const lbl = document.getElementById('btnTackCopyLabel');
+            const done = () => {
+              if (lbl) lbl.textContent = `Kopierat: ${s.swish}`;
+              if (typeof showToast === 'function') showToast('Swish-nummer kopierat');
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(rawNum).then(done).catch(done);
+            else done();
+          });
+        }
+        window.addEventListener('storage', renderLiveTracker);
+        window.addEventListener('focus', renderLiveTracker);
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) renderLiveTracker(); });
+      });
+    })();
+  </script>
+</body>
+</html>
